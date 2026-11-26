@@ -27,6 +27,8 @@
 % ---------- Bibliografía (IEEE + biber) ----------
 \usepackage[backend=biber,style=ieee,sorting=none,doi=true,url=true]{biblatex}
 \addbibresource{referencias.bib}
+% biblatex-ieee no traduce "Art. no." al español: se define aquí
+\DefineBibliographyStrings{spanish}{artno={art\adddot\addnbspace n\adddot\textsuperscript{o}}}
 
 \usepackage[hidelinks]{hyperref}
 

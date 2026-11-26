@@ -3,23 +3,26 @@
 % Caso: Airbnb — migración del monolito Monorail (Ruby on Rails) a SOA
 % Compilación: pdflatex -> biber -> pdflatex -> pdflatex  (ver README.md)
 % =====================================================================
-\documentclass[10pt,a4paper]{article}
+\documentclass[11pt,a4paper]{article}
 
-% ---------- Idioma y codificación ----------
+% ---------- Idioma, codificación y fuente ----------
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[spanish,es-noquoting]{babel}
-\usepackage{lmodern}
+\usepackage{newtxtext,newtxmath}   % Times New Roman (texto y fórmulas)
 \usepackage{microtype}
 \usepackage{csquotes}
 
 % ---------- Página ----------
-\usepackage[a4paper,top=1.6cm,bottom=1.6cm,left=1.8cm,right=1.8cm]{geometry}
+\usepackage[a4paper,top=2cm,bottom=2cm,left=2cm,right=2cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing                    % Interlineado 1,5
 \usepackage{graphicx}
 \usepackage{xcolor}
 \usepackage{enumitem}
 \usepackage{titlesec}
 \usepackage{float}
+\usepackage[font=small]{caption}
 
 % ---------- Bibliografía (IEEE + biber) ----------
 \usepackage[backend=biber,style=ieee,sorting=none,doi=true,url=true]{biblatex}
@@ -27,15 +30,16 @@
 
 \usepackage[hidelinks]{hyperref}
 
-% Títulos de sección compactos para que el análisis quepa en 1 página
+% Formato de títulos y párrafos
 \titleformat{\section}{\normalfont\bfseries\normalsize}{\thesection.}{0.4em}{}
-\titlespacing*{\section}{0pt}{0.55ex}{0.25ex}
+\titlespacing*{\section}{0pt}{0.6ex}{0.1ex}
 \titleformat{\subsection}{\normalfont\bfseries\normalsize}{\thesubsection}{0.4em}{}
-\setlength{\parskip}{0.15ex}
+\titlespacing*{\subsection}{0pt}{1ex}{0.3ex}
+\setlength{\parskip}{0pt}
 \setlength{\parindent}{0pt}
 \setlist{nosep,leftmargin=1.2em}
 
-% ---------- Datos del estudiante (EDITAR) ----------
+% ---------- Datos del estudiante ----------
 \newcommand{\estudiante}{Kenny España Vera}
 \newcommand{\universidad}{Universidad Técnica Estatal de Quevedo}
 \newcommand{\facultad}{Facultad de Ciencias de la Computación}
@@ -43,7 +47,7 @@
 \newcommand{\asignatura}{Aplicaciones Distribuidas}
 \newcommand{\paralelo}{A}
 \newcommand{\docente}{Ing. Gleiston Cicerón Guerrero Ulloa}
-\newcommand{\pfc}{[NOMBRE DEL PFC DEL EQUIPO]}
+\newcommand{\equipo}{EJPZ}
 % URL del repositorio: \urldef la guarda tal cual (con los guiones bajos)
 \urldef{\repourl}\url{https://github.com/kespanav/FORM_IC_01_Investigacion_Individual_Arquitecturas_Distribuidas-en_la_Industria}
 
@@ -90,68 +94,42 @@
 % ANÁLISIS (máximo 1 página)
 % =====================================================================
 \section{Descripción del caso}
-Airbnb nació en 2008 como una única aplicación web en Ruby on Rails con patrón MVC, llamada internamente
-\emph{Monorail}~\cite{liu2023airbnb}. Hoy la plataforma de reservas (usuarios, anuncios, reservas, pagos y reseñas)
-funciona sobre una arquitectura orientada a servicios con \textbf{más de 400 servicios en producción y más de 1000 despliegues
-diarios}~\cite{liu2023airbnb}. El caso estudiado es la migración del núcleo del producto desde Monorail hacia SOA,
-iniciada como iniciativa de toda la empresa en 2018 y que tomó \textbf{entre dos y tres años} para la funcionalidad
-central~\cite{liu2023airbnb}.
+Airbnb, plataforma global de alojamiento, nació en 2008 como una sola aplicación en Ruby on Rails llamada \emph{Monorail}~\cite{liu2023airbnb}.
+En 2018 inició una migración de toda la empresa hacia SOA que, en \textbf{dos a tres años}, trasladó la funcionalidad central del producto
+(usuarios, anuncios, reservas, pagos y reseñas). Hoy opera \textbf{más de 400 servicios en producción con más de 1000 despliegues
+diarios}~\cite{liu2023airbnb}.
 
 \section{Por qué eligió SOA y qué tenía antes}
-Al crecer la empresa y sumarse más ingenieros al mismo código, Monorail se volvió \enquote{lento, inestable, difícil de mantener
-y un punto único de fallo}~\cite{liu2023airbnb}. Airbnb descompuso el monolito siguiendo la misma lógica del MVC, en tres capas de servicios:
-\textbf{presentación} (formato y traducción de datos para el cliente), \textbf{nivel medio} (lógica de negocio compartida, p.\,ej.\ aceptar
-o rechazar una reserva) y \textbf{datos} (entidades como reservas, usuarios y anuncios, encapsulando las bases de datos)~\cite{liu2023airbnb}.
-Eligió SOA porque permite alinear servicios con equipos (p.\,ej.\ equipos de huésped y de anfitrión) y escalarlos por separado.
+Con cada vez más ingenieros sobre el mismo código, Monorail se volvió \enquote{lento, inestable, difícil de mantener y un punto único de
+fallo}~\cite{liu2023airbnb}. Airbnb lo descompuso, siguiendo la lógica del MVC, en servicios de \textbf{presentación}, de \textbf{nivel medio}
+(lógica de negocio compartida) y de \textbf{datos} (entidades como reservas y usuarios), para que cada equipo pudiera evolucionar y escalar
+sus servicios por separado~\cite{liu2023airbnb}.
 
-\section{Migración por fases y beneficios obtenidos}
-La migración fue \textbf{incremental, funcionalidad por funcionalidad} (p.\,ej.\ \emph{Host Reservation Details} pasó a un servicio
-de presentación, varios de nivel medio y de datos), mientras Monorail seguía atendiendo el tráfico restante; incluso hoy conserva
-tráfico heredado de clientes móviles antiguos, sin ser ya crítico~\cite{liu2023airbnb}. Esto coincide con la migración gradual que
-la literatura recomienda frente a reescribir todo de golpe~\cite{velepucha2023survey,abgaz2023decomposition}. Para no afectar la
-plataforma, cada cambio pasa por Spinnaker con \textbf{análisis canario automático}: la versión nueva (\emph{canary}) y la anterior
-(\emph{baseline}) reciben un pequeño porcentaje del tráfico real, y una prueba estadística sobre métricas como la tasa de errores
-decide si se promueve o se aborta~\cite{liu2023airbnb}. Beneficios reportados:
-\begin{itemize}
-  \item \textbf{Despliegue:} cada servicio se despliega por separado, lo que suma \textbf{más de 1000 despliegues diarios},
-        con la herramienta \texttt{k} sobre Kubernetes (OneTouch) y la configuración de cada servicio en un solo lugar~\cite{liu2023airbnb}.
-  \item \textbf{Confiabilidad:} el sistema es \enquote{más confiable y altamente disponible}, pues si un servicio cae el resto
-        sigue funcionando; el cliente RPC aporta reintentos y \emph{circuit breaker}~\cite{liu2023airbnb}.
-  \item \textbf{Latencia y costo:} con Viaduct (motor GraphQL en Kotlin con \emph{batching} y caché), la página de un anuncio pasó
-        de \textbf{11 llamadas a 1} al servicio de anuncios; además cada servicio escala de forma individual~\cite{liu2023airbnb}.
-\end{itemize}
+\section{Beneficios obtenidos}
+La migración fue incremental, funcionalidad por funcionalidad, mientras Monorail seguía atendiendo el resto del tráfico, un enfoque gradual
+coherente con la literatura~\cite{velepucha2023survey,abgaz2023decomposition}. Para no afectar la plataforma, cada despliegue pasa por un
+\textbf{análisis canario} automático en Spinnaker: la versión nueva recibe un pequeño porcentaje del tráfico real y una prueba estadística
+sobre la tasa de errores decide si se promueve~\cite{liu2023airbnb}. Resultados: \textbf{despliegue} independiente por servicio (más de
+1000 al día); \textbf{confiabilidad}, porque si un servicio cae el resto sigue funcionando; y \textbf{latencia}, ya que con Viaduct
+(GraphQL con \emph{batching} y caché) la página de un anuncio pasó de \textbf{11 llamadas a 1}~\cite{liu2023airbnb}.
 
 \section{Desafíos y cómo los resolvió}
-\begin{itemize}
-  \item \textbf{Crear servicios era lento y repetitivo:} invirtieron temprano en infraestructura común: un \emph{framework} de API sobre
-        Thrift que genera el código del \emph{endpoint}, validación y métricas, y la librería Powergrid para E/S concurrente~\cite{liu2023airbnb}.
-  \item \textbf{Grafo de dependencias caótico} (\enquote{cualquiera puede llamar a cualquiera}, con ciclos): crearon \emph{service blocks}
-        en una capa de plataforma, con topología estricta: los clientes no llaman servicios internos y se prohíben dependencias
-        circulares entre bloques~\cite{liu2023airbnb}.
-  \item \textbf{Lógica duplicada y fricción para el desarrollador:} centralizaron el acceso a datos en Viaduct, que genera
-        automáticamente las llamadas entre servicios~\cite{liu2023airbnb}. La complejidad del diseño, monitoreo y pruebas es también
-        el principal reto que reportan 106 profesionales encuestados en~\cite{waseem2021design}.
-\end{itemize}
+Crear servicios era lento: se resolvió invirtiendo temprano en infraestructura común (un \emph{framework} de API en Thrift que genera código
+y métricas, y despliegue sobre Kubernetes). El grafo de dependencias se volvió caótico y con ciclos: crearon \emph{service blocks} con una
+topología estricta que prohíbe dependencias circulares. La lógica duplicada se redujo centralizando el acceso a datos en
+Viaduct~\cite{liu2023airbnb}. Esta complejidad coincide con el principal reto que reportan 106 profesionales en~\cite{waseem2021design}.
 
-\section{Aplicación al PFC de mi equipo (\pfc)}
-\textbf{Tomaría:} (1) separar el sistema por capas de responsabilidad (presentación / negocio / datos) con contratos de API definidos;
-(2) migrar o construir de forma incremental, un módulo a la vez, con el resto funcionando; (3) automatizar el despliegue y el monitoreo
-desde el inicio, porque Airbnb aprendió que la infraestructura común es lo primero~\cite{liu2023airbnb}; y (4) prohibir dependencias circulares.
-\textbf{No tomaría:} cientos de servicios pequeños ni Kubernetes/Spinnaker: un equipo de pocas personas no tiene la escala que los justifique,
-y multiplicar servicios añade fricción y complejidad de pruebas~\cite{liu2023airbnb,waseem2021design}. Para el PFC conviene un monolito
-modular o pocos servicios bien delimitados, que luego puedan separarse si el proyecto crece.
+\section{Aplicación al PFC del equipo \equipo}
+\textbf{Tomaríamos:} separar el sistema en capas (presentación, negocio y datos) con contratos de API claros, construir de forma incremental
+un módulo a la vez, automatizar el despliegue desde el inicio y prohibir dependencias circulares. \textbf{No tomaríamos} cientos de servicios
+ni Kubernetes o Spinnaker: un equipo pequeño no tiene esa escala, y más servicios implican más fricción y pruebas más
+complejas~\cite{liu2023airbnb,waseem2021design}. Para el PFC conviene un monolito modular o pocos servicios bien delimitados.
 
 % =====================================================================
 % REFERENCIAS (no cuentan en la página de análisis)
 % =====================================================================
+\clearpage
 \printbibliography[title={Referencias}]
-
-% =====================================================================
-% DECLARACIÓN DE USO DE IA (no cuenta en la página de análisis)
-% =====================================================================
-\section*{Declaración de uso de inteligencia artificial}
-Se utilizó la herramienta de inteligencia artificial Claude Opus 5.5 para generar el código \LaTeX{} de este documento
-y para apoyar la búsqueda de fuentes confiables. Todas las fuentes fueron verificadas personalmente por el autor.
 
 % =====================================================================
 % ANEXO: EVIDENCIAS DE AUTORÍA
@@ -178,7 +156,7 @@ subrayé y que respaldan cada apartado del análisis.
 \begin{figure}[H]
   \centering
   \evidencia{img/captura-fuente-3.png}{0.62}{Escala del sistema.}
-  \caption{Escala: migración en 2--3 años, más de 400 servicios y más de 1000 despliegues diarios (apartados 1 y 3).}
+  \caption{Escala: migración en 2--3 años, más de 400 servicios y más de 1000 despliegues diarios (apartado 1).}
 \end{figure}
 
 \begin{figure}[H]
@@ -194,11 +172,15 @@ subrayé y que respaldan cada apartado del análisis.
 \end{figure}
 
 \subsection*{A.2 Un sistema que conozco de primera mano con el mismo estilo}
-% >>> EDITAR: reemplazar por TU experiencia real. Este texto es un borrador de ejemplo. <<<
+% Revisar que este ejemplo describa tu experiencia real con la app.
 \textbf{App de banca móvil de mi banco.} La uso a diario y en ella reconozco el estilo SOA: el inicio de sesión, la consulta de saldos,
 las transferencias y las notificaciones se comportan como servicios separados. Lo he notado porque, cuando el servicio de
 transferencias estuvo en mantenimiento, podía seguir consultando mi saldo y movimientos; es decir, la caída de un servicio no tumbó
 toda la aplicación, igual que describe Airbnb~\cite{liu2023airbnb}. Además, la misma información (saldo, movimientos) aparece igual en la
 app, en la web y en el cajero, lo que indica un servicio de datos común consumido por varias capas de presentación.
+
+\subsection*{A.3 Declaración de uso de inteligencia artificial}
+Se utilizó la herramienta de inteligencia artificial Claude Opus 5.5 para generar el código \LaTeX{} de este documento
+y para apoyar la búsqueda de fuentes confiables. Todas las fuentes fueron verificadas personalmente por el autor.
 
 \end{document}

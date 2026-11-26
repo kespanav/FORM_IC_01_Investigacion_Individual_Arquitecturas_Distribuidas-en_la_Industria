@@ -44,8 +44,9 @@ pdflatex entrega-sga.tex
 
 Distribución LaTeX: **MiKTeX** (Windows) o **TeX Live 2023+** (Linux/macOS), con estos paquetes:
 
-`inputenc`, `fontenc`, `babel` (spanish), `lmodern`, `microtype`, `csquotes`, `geometry`, `graphicx`, `xcolor`,
-`enumitem`, `titlesec`, `float`, `hyperref`, `biblatex` + `biblatex-ieee` y el programa `biber`
+`inputenc`, `fontenc`, `babel` (spanish), `newtx` (fuente Times New Roman: `newtxtext`, `newtxmath`), `microtype`,
+`csquotes`, `geometry`, `setspace` (interlineado 1,5), `graphicx`, `xcolor`, `enumitem`, `titlesec`, `float`, `caption`,
+`hyperref`, `biblatex` + `biblatex-ieee` y el programa `biber`
 (su versión debe coincidir con la de `biblatex`).
 
 En MiKTeX los paquetes que falten se instalan automáticamente en la primera compilación.
